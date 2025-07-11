@@ -1,5 +1,6 @@
 #include <Arduino.h>
 
+
 // goal: 
 // create a way to transmit data without using Serial
 // Need a universal timer, start bit, stop bit, so and so...
@@ -17,6 +18,10 @@
 // Send something similar to an instruction: 
 // four bits dedicated to instruction number, four bits dedicated to number of bytes following. 
 
+// suppose instruction 1 is 0001-0011 0000-0000 0000-0000
+//                          inst-byte   index    color  
+// for now, the instruction number is just an arbitrary value that has no real meaning
+
 enum Color
 {
   RED,
@@ -25,52 +30,44 @@ enum Color
 };
 
 
-long SendBit(int pin, int state, int time)
+void SendBit(uint32_t pin, uint32_t state, uint32_t time)
 {
   digitalWrite(pin, state); 
   delayMicroseconds(time - TIMING_OFFSET);
 }
 
 
-long EncodeColor(Color index, byte value) // turn command into the instruction
+uint32_t Encode1(uint32_t index, uint32_t value) // turn command into the instruction
 {
-  uint16_t INDEXANDCOLOR = 0;
+  uint32_t instruction = 0; 
+  uint32_t part1 = 2;
+  part1 <<= 16;
+  uint32_t part2 = 1;
+  part2 <<= 20;
 
-  INDEXANDCOLOR |= index << 8;
-  INDEXANDCOLOR |= value;
+  instruction |= value;
+  instruction |= index << 8; 
+  instruction |= part1;
+  instruction |= part2;
 
-  long length = 16; // the start bit is encoded inside the length, it is 1 here but will be converted to 0. 
-  length <<= 16;
-  return (long)(length | INDEXANDCOLOR); // make sure not to bitshift by length, because that will also include the startbit
+  instruction <<= 8; // add the extra byte at the end? 
+
+  return instruction;
 }
 
 
-void SendData(long data)
+void SendInt(uint32_t data)
 {
 
-  bool isFound = false;
   SendBit(OUTPIN, START_BIT, BIT_TIME);
-
-  for(int i = 63; i >= 0; i--)
+  for(byte i = 0; i < 32; i++)
   {
-    byte currBit = data >> i & 1;
-    if(!isFound)
-    {
-      if(currBit == 1)
-      {
-        isFound = true;
-        SendBit(OUTPIN, LOW, BIT_TIME);
-      }
-    }
-    else // have hit the start bit
-    {
-      SendBit(OUTPIN, currBit, BIT_TIME);
-    }
+    byte val = data >> (31 - i) & 1;
+    SendBit(OUTPIN, val, BIT_TIME);
   }
-
-    SendBit(OUTPIN, END_BIT, BIT_TIME);
-  
+  SendBit(OUTPIN, END_BIT, BIT_TIME);
 }
+
 
 
 
@@ -86,8 +83,9 @@ void setup()
 
 void loop() 
 {
-  long data = EncodeColor(GREEN, 183); // 1001-0000 0000-0001 1011-0111
-  SendData(data);
-  delay(10);
+  uint32_t data = Encode1(GREEN, 183); // 0001-0011 0000-0001 1011-0111
+  SendInt(data);
+  Serial.println(data);
+  delay(1000);
 }
 
