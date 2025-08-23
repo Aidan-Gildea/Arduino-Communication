@@ -27,7 +27,7 @@ void findTimePassed_ISR()
   if(charReadingState != CharReadingState::StartedTiming) return;
 
   charLengthTime = timingFunc()- startCharTime; 
-  charReadingState = CharReadingState::Done;
+  charReadingState = CharReadingState::Done
   
 }
 
