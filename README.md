@@ -1,6 +1,6 @@
-# EECS2 — Custom Microcontroller Communication Protocols
+# Custom Microcontroller Communication Protocols
 
-A collection of embedded experiments in sending data between two microcontrollers over raw GPIO pins without Serial/I²C/SPI . Each Protocol built by hand out of direct port writes (`PORTC` manipulation), pin-change interrupts, and multi-wire signaling (separate clock/data/reply lines), with the end goal of one board sending commands that another board uses to drive RGB LEDs and NeoPixel rings. 
+A collection of platformio projects made to send data between two microcontrollers over raw GPIO pins without Serial/I²C/SPI . Each Protocol built by hand out of direct port writes, pin-change interrupts, and multi-wire signaling (separate clock/data/reply lines), with the end goal of one board sending commands that another board uses to drive RGB LEDs and NeoPixel rings. 
 
 Built with [PlatformIO](https://platformio.org/) for ATmega (Arduino Uno) and ATmega32U4 (Adafruit ItsyBitsy) targets. The projects form two **sender ↔ receiver pairs**, each exploring a different physical-layer encoding, plus a supporting EEPROM utility.
 
