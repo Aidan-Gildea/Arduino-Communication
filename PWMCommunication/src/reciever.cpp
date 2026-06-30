@@ -10,6 +10,8 @@
 bool isReading = false;
 enum class CharReadingState : byte {None, StartedTiming, Done};
 
+
+// volatile variables are for when you are manipulating variables with interrupts
 volatile unsigned long startCharTime = 0;
 volatile unsigned long charLengthTime = 0;
 

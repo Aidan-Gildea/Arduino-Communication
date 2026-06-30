@@ -1,18 +1,21 @@
 #include <Arduino.h>
 
+// toggle pin 7
 #define ledMask B10000000
-#define SCALAR_BITS 4
+#define SCALAR_BITS 4 
 #define HALF_CHAR 8 
-const char startChar = ' ';
+const char startChar = ' '; 
 
-#define beginChar "["
-#define endChar "]"
-
-void giveSignal()
+#define beginChar "[" 
+#define endChar "]" 
+ 
+void giveSignal() 
 {
   PORTC ^= ledMask;
   PORTC ^= ledMask;
-}
+} 
+
+
 void setup()
 {
   pinMode(13, OUTPUT);
