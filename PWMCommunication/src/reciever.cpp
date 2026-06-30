@@ -26,9 +26,8 @@ void findTimePassed_ISR()
   // Handle bad state
   if(charReadingState != CharReadingState::StartedTiming) return;
 
-  charLengthTime = timingFunc()- startCharTime; 
-  charReadingState = CharReadingState::Done
-  
+  charLengthTime = timingFunc()- startCharTime;
+  charReadingState = CharReadingState::Done;
 }
 
 void printLetterIfReady(unsigned long signalWidth)
